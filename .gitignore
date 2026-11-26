@@ -1,0 +1,17 @@
+# Build output
+out/
+dist/
+/AchievementTracker.jar
+*.class
+
+# IDE / OS files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db
+
+# Note: lib/flatlaf-*.jar IS committed: it's needed to build.

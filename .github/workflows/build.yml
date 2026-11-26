@@ -1,0 +1,77 @@
+name: Build & Release
+
+# - Every push / pull request: compile and upload the jar as a build artifact.
+# - Pushing a version tag (e.g. `git tag v1.0.0 && git push origin v1.0.0`):
+#   also creates a GitHub Release with
+#     * AchievementTracker.jar                (needs Java 17+ installed)
+#     * AchievementTracker-windows.zip        (portable app, Java included - just unzip & run the .exe)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build jar
+        run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AchievementTracker-jar
+          path: AchievementTracker.jar
+
+  windows-app:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build jar
+        shell: pwsh
+        run: ./build.ps1
+      - name: Package portable Windows app (bundled Java runtime)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item AchievementTracker.jar dist/
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          jpackage --type app-image --name AchievementTracker --input dist `
+            --main-jar AchievementTracker.jar --main-class tracker.Main `
+            --app-version $version --vendor "Achievement Tracker" `
+            --java-options "--enable-native-access=ALL-UNNAMED" --dest package
+          Compress-Archive -Path package/AchievementTracker -DestinationPath AchievementTracker-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AchievementTracker-windows
+          path: AchievementTracker-windows.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, windows-app]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            AchievementTracker.jar
+            AchievementTracker-windows.zip
