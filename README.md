@@ -4,6 +4,22 @@ A desktop app for engineering students to keep every certificate, internship, ha
 
 Built with **Java 17 + Swing** and the [FlatLaf](https://www.formdev.com/flatlaf/) look and feel. No database or server to set up.
 
+![Dashboard](docs/screenshots/dashboard-light.png)
+
+---
+
+## 📸 Screenshots
+
+| All achievements | Dark mode |
+|---|---|
+| ![All achievements list](docs/screenshots/list-light.png) | ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
+
+**Smart import:** each certificate's details are detected automatically, and you can review them before saving.
+
+<img src="docs/screenshots/import-review.png" alt="Review imported document" width="520">
+
+<sub>The screenshots use sample entries. The app starts empty.</sub>
+
 ---
 
 ## ✨ Features
